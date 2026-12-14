@@ -1,0 +1,25 @@
+                                                   The Jenner System               18:59 Monday, December 14, 2026     1
+
+nom           sexe  provenance  code_postal       age  frais_de_scolarite
+-------------------------------------------------------------------------
+Bruno         M     France      H3B2C3             44                2100
+David         M     France      H3B4D4             52                1700
+Farid         M     France      H3B9Z9             41                1900
+Ines          F     France      H3B7F7             46                2050
+Karim         M     France      H3B1K1             60                1750
+
+                                                   The Jenner System               18:59 Monday, December 14, 2026     2
+
+
+--------
+       5
+
+                                                   The Jenner System               18:59 Monday, December 14, 2026     3
+
+nom           frais_de_scolarite
+--------------------------------
+Bruno                       2100
+David                       1700
+Farid                       1900
+Ines                        2050
+Karim                       1750

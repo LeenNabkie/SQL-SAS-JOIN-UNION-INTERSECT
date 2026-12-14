@@ -1,0 +1,215 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Echantillon fictif a la place des fichiers Excel (PROC IMPORT) du script d'origine */
+4          data data_etudiants_socio;
+5            length nom $12 sexe $1 provenance $10 code_postal $7;
+6            input nom $ age sexe $ provenance $ code_postal $ frais_de_scolarite;
+7            datalines;
+20         ;
+21         run;
+
+NOTE: The data set WORK.DATA_ETUDIANTS_SOCIO has 12 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+22
+23         data data_etudiants_notes;
+24           input nom $ note_francais note_anglais note_math note_histoire note_physique bourse;
+25           datalines;
+38         ;
+39         run;
+
+NOTE: The data set WORK.DATA_ETUDIANTS_NOTES has 12 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+40
+41         proc sql;
+42         create table data_etudiants_30 as
+43         select *
+44         from data_etudiants_socio
+45         where age> 30
+46         ;
+NOTE: Table WORK.DATA_ETUDIANTS_30 created, with 9 rows and 6 columns.
+47         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+48
+49         proc sql;
+50         create table data_etudiants_H3B as
+51         select *
+52         from data_etudiants_socio
+53         where code_postal like "H3B%"
+54         ;
+NOTE: Table WORK.DATA_ETUDIANTS_H3B created, with 7 rows and 6 columns.
+55         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+56
+57         proc sql;
+58         create table data_etudiants_f70 as
+59         select *
+60         from data_etudiants_notes
+61         where Note_Francais>70
+62         ;
+NOTE: Table WORK.DATA_ETUDIANTS_F70 created, with 6 rows and 7 columns.
+63         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+64         proc sql;
+65         create table data_etudiants_40_fr as select * from data_etudiants_socio where age>40 and provenance="France";
+NOTE: Table WORK.DATA_ETUDIANTS_40_FR created, with 5 rows and 6 columns.
+66         create table data_etudiants_m50_a50 as select * from data_etudiants_notes where Note_Math<50 and  Note_Anglais<50;
+NOTE: Table WORK.DATA_ETUDIANTS_M50_A50 created, with 5 rows and 7 columns.
+67         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+68         proc sql number;
+69         select nom
+70         from data_etudiants_socio
+71         except
+72         select nom
+73         from data_etudiants_30
+74         except
+75         select nom
+76         from data_etudiants_f70;
+77         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+78
+79
+80         *Écrire une requête qui retourne les mêmes étudiants mais en utilisant les tables data_etudiants_socio
+81          et data_etudiants_notes;
+82         *new;
+83         proc sql number;
+84         select t1.nom
+85         from data_etudiants_socio t1
+86         left join data_etudiants_notes t2 on t1.nom=t2.nom
+87         where age<=30
+88         and note_francais<=70;
+89         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+90
+91         /****************************************************************************************************
+92         ******************************************  Question 6	*********************************************
+93
+94         Veuillez afficher le nom des étudiants ayant plus de 40 ans, étant des Français et ayant moins de 50
+95         en math et en anglais. Combien d'individus y a-t-il?
+96
+97         *****************************************************************************************************
+98         *****************************************************************************************************/
+99
+100        proc sql number;
+101        select a.nom
+102        from data_etudiants_m50_a50 as a
+103        inner join data_etudiants_40_fr as b on a.nom=b.nom;
+104
+105        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+106
+107
+108        *Même résultat en utilisant les tables initiales;
+109        proc sql number;
+110        select t1.nom
+111        from data_etudiants_socio as t1
+112        inner join data_etudiants_notes as t2 on t1.nom=t2.nom
+113        where age>40 and provenance="France"  and note_anglais<50 and note_math<50;
+114        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+115
+116
+117        /****************************************************************************************************
+118        ******************************************  Question 7	*********************************************
+119
+120        Pour tous les étudiants ayant plus de 30 ans, nous voulons savoir leur âge, leurs notes, leur
+121        sexe et leurs frais de scolarité. De plus nous voulons écarter tous les étudiants n'ayant pas eu
+122        de bourse. Nous ordonnerons cette nouvelle table (que nous nommerons data_etudiants_30_p60)par nom
+123        par ordre décroissant
+124        *****************************************************************************************************
+125        *****************************************************************************************************/
+126
+127        proc sql;
+128        create table data_etudiants_30_p60 as
+129        select a.nom, a.age, a.sexe, a.frais_de_scolarite, b.note_francais,
+130        b.note_anglais,b.note_math,b.note_histoire,b.note_physique
+131        from data_etudiants_30 as a
+132        left join data_etudiants_notes as b
+133        on a.nom=b.nom
+134        where b.bourse=1
+135        order by a.nom desc ;
+NOTE: Table WORK.DATA_ETUDIANTS_30_P60 created, with 6 rows and 9 columns.
+136        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.03 seconds
+      
+
+137
+138
+139        /****************************************************************************************************
+140        ******************************************  Question 8	*********************************************
+141
+142        Quel est le nom et l'âge de l'étudiant.e qui a eu la meilleure moyenne générale?
+143
+144        *****************************************************************************************************
+145        *****************************************************************************************************/
+146
+147
+148        proc sql;
+149        select nom,(note_francais+note_anglais+note_math+note_histoire+note_physique)/5 as avg_generale
+150        from data_etudiants_notes
+151        order by 2 desc
+152        ;
+153
+154        select  max((note_francais+note_anglais+note_math+note_histoire+note_physique)/5) as avg_generale
+155        from data_etudiants_notes;
+156        ;
+157        select t1.nom ,t2.age
+158        from data_etudiants_notes t1
+159        left join data_etudiants_socio t2 on t1.nom=t2.nom
+160        where (note_francais+note_anglais+note_math+note_histoire+note_physique)/5=
+161        		(select max(note_francais+note_anglais+note_math+note_histoire+note_physique)/5 from data_etudiants_notes)
+162        ;
+163        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.03 seconds
+      
+
+164
+165
+166        /****************************************************************************************************
+167        *****************************************************************************************************/
+168

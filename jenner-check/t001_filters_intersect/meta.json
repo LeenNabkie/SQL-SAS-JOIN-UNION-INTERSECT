@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_filters_intersect",
+  "source_file": "S\u00e9ance2_exercies_solutions_H2021 (1).sas",
+  "source_blob_sha": "619fe49a41615860d4e55bfe460b5551e7dffdd8",
+  "source_commit": "43ffe418e42ab3414af8ff033cfe178723406f28",
+  "notes": "Their PROC SQL queries unchanged; PROC IMPORT of local Excel files replaced by a 12-row inline sample with the same column names."
+}

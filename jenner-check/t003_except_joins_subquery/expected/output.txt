@@ -1,0 +1,60 @@
+                                                   The Jenner System               18:59 Monday, December 14, 2026     1
+
+   Row  nom
+--------------------
+     1  Hugo
+
+                                                   The Jenner System               18:59 Monday, December 14, 2026     2
+
+   Row  nom
+--------------------
+     1  Hugo
+
+                                                   The Jenner System               18:59 Monday, December 14, 2026     3
+
+   Row  nom
+----------------
+     1  Bruno
+     2  David
+     3  Farid
+     4  Ines
+     5  Karim
+
+                                                   The Jenner System               18:59 Monday, December 14, 2026     4
+
+   Row  nom
+--------------------
+     1  Bruno
+     2  David
+     3  Farid
+     4  Ines
+     5  Karim
+
+                                                   The Jenner System               18:59 Monday, December 14, 2026     5
+
+nom       avg_generale
+----------------------
+Emma              89.2
+Lea               81.8
+Alice               80
+Gabriell          72.4
+Chloe             70.6
+Jean              63.6
+Ines              63.2
+Karim               62
+Farid             61.2
+Hugo                59
+Bruno               56
+David               51
+
+                                                   The Jenner System               18:59 Monday, December 14, 2026     6
+
+avg_generale
+------------
+        89.2
+
+                                                   The Jenner System               18:59 Monday, December 14, 2026     7
+
+nom            age
+------------------
+Emma            29

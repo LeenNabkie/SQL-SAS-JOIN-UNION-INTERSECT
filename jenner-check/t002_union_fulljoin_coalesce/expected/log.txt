@@ -1,0 +1,141 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Echantillon fictif a la place des fichiers Excel (PROC IMPORT) du script d'origine */
+4          data data_etudiants_socio;
+5            length nom $12 sexe $1 provenance $10 code_postal $7;
+6            input nom $ age sexe $ provenance $ code_postal $ frais_de_scolarite;
+7            datalines;
+20         ;
+21         run;
+
+NOTE: The data set WORK.DATA_ETUDIANTS_SOCIO has 12 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+22
+23         data data_etudiants_notes;
+24           input nom $ note_francais note_anglais note_math note_histoire note_physique bourse;
+25           datalines;
+38         ;
+39         run;
+
+NOTE: The data set WORK.DATA_ETUDIANTS_NOTES has 12 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+40
+41         proc sql;
+42         create table data_etudiants_30 as
+43         select *
+44         from data_etudiants_socio
+45         where age> 30
+46         ;
+NOTE: Table WORK.DATA_ETUDIANTS_30 created, with 9 rows and 6 columns.
+47         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+48
+49         proc sql;
+50         create table data_etudiants_H3B as
+51         select *
+52         from data_etudiants_socio
+53         where code_postal like "H3B%"
+54         ;
+NOTE: Table WORK.DATA_ETUDIANTS_H3B created, with 7 rows and 6 columns.
+55         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+56
+57         proc sql;
+58         create table data_etudiants_f70 as
+59         select *
+60         from data_etudiants_notes
+61         where Note_Francais>70
+62         ;
+NOTE: Table WORK.DATA_ETUDIANTS_F70 created, with 6 rows and 7 columns.
+63         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+64         proc sql;
+65         create table data_etudiants30_40_H3B_1900 as
+66         select *
+67         from data_etudiants_30
+68         where age<=40
+69         union
+70         select *
+71         from data_etudiants_H3B
+72         where frais_de_scolarite>=1900;
+NOTE: Table WORK.DATA_ETUDIANTS30_40_H3B_1900 created, with 7 rows and 6 columns.
+73         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+74
+75
+76
+77
+78         /****************************************************************************************************
+79         ******************************************  Question 4	*********************************************
+80
+81         Veuillez créer une nouvelle table qui possèdera tous les étudiants qui ont plus de 30 ans ou une note
+82         supérieure à 70 en français. Cette table comprendra seulement les colonnes suivantes: « nom », « age»
+83         et « note_anglais ». Vous la nommerez data_etudiants_30_f70
+84         *****************************************************************************************************
+85         *****************************************************************************************************/
+86
+87
+88         proc sql;
+89         create table Data_etudiants_30_f70 as
+90         select nom_all,age,note_anglais from(select
+91         t1.nom as nom_t1,t2.nom as nom_t2,
+92         t1.age ,t2.note_anglais ,
+93         case
+94         when t1.nom="" then t2.nom
+95         when t2.nom="" then t1.nom
+96         else t1.nom end as nom_all
+97         from data_etudiants_30 as t1
+98         full join Data_etudiants_f70 as t2
+99         on t1.nom=t2.nom);
+NOTE: Table WORK.DATA_ETUDIANTS_30_F70 created, with 12 rows and 3 columns.
+100        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+101
+102        *SQL COALESCE() Function:Retourne la première valeur non nulle dans une liste;
+103        proc sql;
+104        create table test_Data_etudiants_30_f70_1 as
+105        select coalesce(t1.nom ,t2.nom) as nom,
+106        t1.age,t2.note_anglais
+107        from data_etudiants_30 as t1
+108        full join
+109        data_etudiants_f70 as t2
+110        on t1.nom=t2.nom;
+NOTE: Table WORK.TEST_DATA_ETUDIANTS_30_F70_1 created, with 12 rows and 3 columns.
+111        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+112
+113
+114
